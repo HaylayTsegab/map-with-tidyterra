@@ -1,0 +1,59 @@
+--- 
+title: "Tidyterra Map Lesson"
+author: "Haylay Tsegab"
+date: "2026-05-28"
+format: html
+---
+
+```{r setup, include=FALSE} 
+knitr::opts_chunk$set(echo = TRUE)
+library(pacman)
+```
+
+```{r}
+p_load(tidyterra, ggplot2, sf)
+```
+```{r}
+library(tidyterra)
+library(ggplot2)    
+library(sf)
+```
+```{r}
+labs(
+    title = "Tidyterra Map Lesson",
+    subtitle = "Using tidyterra to create maps in R",
+    caption = "Data source: Natural Earth"
+)
+``` 
+
+```{r}
+
+# Temperatures
+rastertemp <- terra::rast(system.file("extdata/cyl_temp.tif", package = "tidyterra"))
+
+rastertemp
+
+# Rename
+rastertemp <- rastertemp |>
+  rename(April = tavg_04, May = tavg_05, June = tavg_06)
+
+# Facet all layers
+library(ggplot2)
+
+ggplot() +
+  geom_spatraster(data = rastertemp) +
+  facet_wrap(~lyr, ncol = 2) +
+  scale_fill_whitebox_c(
+    palette = "muted",
+    labels = scales::label_number(suffix = "º"),
+    n.breaks = 12,
+    guide = guide_legend(reverse = TRUE)
+  ) +
+  labs(
+    fill = "",
+    title = "Average temperature in Castile and Leon (Spain)",
+    subtitle = "Months of April, May and June"
+  ) +
+  theme_minimal()
+
+```
